@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token launch radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Token Radar</h1>
+    <p class="sub">Every pre-token protocol worth farming, ranked by what its launch would be worth. Built from the sealed DefiLlama snapshot — no live data, no guesses, one fitted model.</p>
+  </div>
+  <div class="head-note">
+    <span class="pill" id="snap-date"></span>
+    <span class="pill" id="model-tag"></span>
+  </div>
+</header>
+
+<section id="integrity" aria-label="Integrity checks"></section>
+
+<section class="controls" aria-label="Filters">
+  <input id="q" type="search" placeholder="Search a protocol…" aria-label="Search">
+  <select id="f-cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="f-chain" aria-label="Chain"><option value="">All chains</option></select>
+  <label class="check"><input id="f-wl" type="checkbox"> Watchlist only</label>
+  <select id="f-sort" aria-label="Sort by">
+    <option value="implied">Sort: implied value</option>
+    <option value="tvl">Sort: TVL</option>
+    <option value="growth">Sort: 7-day change</option>
+    <option value="odds">Sort: launch odds</option>
+    <option value="age">Sort: age</option>
+  </select>
+  <span id="count"></span>
+</section>
+
+<main>
+  <table id="board">
+    <thead>
+      <tr>
+        <th data-sort="rank">#</th>
+        <th data-sort="name">Protocol</th>
+        <th data-sort="category">Category</th>
+        <th data-sort="chains">Chains</th>
+        <th data-sort="tvl" class="num">TVL</th>
+        <th data-sort="growth" class="num">7d</th>
+        <th data-sort="odds" class="num">Odds</th>
+        <th data-sort="implied" class="num">Implied value</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+
+<dialog id="detail"><div id="detail-body"></div></dialog>
+
+<section class="panel" id="method">
+  <h2>How the values are fitted</h2>
+  <p>Implied value = TVL × category multiple × growth × age × launch odds. Every term comes from the snapshot itself:</p>
+  <ul>
+    <li><b>Category multiple</b> — the median market-cap / TVL of the live-token protocols in the same category, winsorized at the 10th/90th percentile so one outlier cannot set a category, and shrunk toward the global median when a category has few comparables. Fewer than 3 comparables falls back to the global median. Clamped to 0.02–1.00.</li>
+    <li><b>Growth</b> — 1 + the 7-day TVL change, clamped to ±20%.</li>
+    <li><b>Age</b> — 1 + 0.05 per year listed with no token, capped at 4 years.</li>
+    <li><b>Launch odds</b> — the share of protocols in the same category that already record a token, shrunk toward 1/2 for small categories, plus a small bonus for having run longer with no token. Clamped to 0.05–0.95.</li>
+  </ul>
+  <p>The fit is tested twice held-out: the live-token comparables are split in two by a hash of their slug, the multiples are fitted on one half and used to predict the other half's market caps, then the halves swap. Both median absolute log errors are shown in the strip above — that is how much the multiples can be trusted. No protocol name is ever special-cased: the same function scores every row, so the radar finds the next launches early instead of re-ranking yesterday's list.</p>
+  <p class="fine">A protocol “records no token” when its DefiLlama record carries no CoinGecko id and no symbol. That is the record's word, never proof it has none: a protocol on the board may still have a token its record does not carry. Implied values are this radar's own estimates, never make.fun's. Gas figures are rough per-transaction estimates.</p>
+  <h3>Fitted multiples by category</h3>
+  <table id="mult-table">
+    <thead><tr><th>Category</th><th class="num">Multiple</th><th class="num">Comparables</th><th>Fit</th></tr></thead>
+    <tbody id="mult-rows"></tbody>
+  </table>
+</section>
+
+<section class="panel" id="set-aside">
+  <h2>Set aside — every protocol accounted for</h2>
+  <p id="set-total"></p>
+  <table>
+    <thead><tr><th>Reason</th><th class="num">Protocols</th><th>Largest examples</th></tr></thead>
+    <tbody id="aside-rows"></tbody>
+  </table>
+  <p class="fine">The board ranks the launchable pre-token protocols. Everything else is set aside with its reason: protocols that already record a token, wrapped, staked or bridged products of a token that trades, versioned copies, and protocols named after an exchange.</p>
+</section>
+
+<footer>
+  <p>Token Radar · model radar-3 · built from the sealed snapshot · farm plans are the radar's own suggestions, not financial advice.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
